@@ -52,6 +52,12 @@ describe("the relay, the only door", () => {
     await expect(r.say(ID, "x")).rejects.toMatchObject({ message: "BOOTROM is still answering.", status: 409 });
     await expect(r.mailbox()).rejects.toMatchObject({ message: words(403), status: 403 });
   });
+  it("reads the faces the site keeps beside Fields, and goes without when it has none", async () => {
+    const f = fake(() => ({ status: 200, body: { faces: { game: "sad" } } }));
+    expect(await new Relay("https://h", "t", f.fetch).faces()).toEqual({ game: "sad" });
+    expect(f.calls[0].url).toBe("https://h/fields/api/faces");
+    expect(await new Relay("https://h", "t", fake(() => ({ status: 404, body: {} })).fetch).faces()).toEqual({});
+  });
   it("D-MAIL's every answer is the whole mailbox", async () => {
     const box = { inbox: [], company: [], email: [], sent: [], unread: 0, waiting: 0, cap: 5 };
     const f = fake(() => ({ status: 200, body: box }));

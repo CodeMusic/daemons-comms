@@ -8,10 +8,10 @@ import { bubbles, canSay, MAX_SAY, thinkingLine, when } from "../talk";
 import type { Message } from "../relay";
 import { DESK, DIM, field, Head, INK, PAPER, RED, Said } from "./ui";
 
-export function Talk({ name, me, held, thinking, said, back, say }:
-  { name: string; me: string; held: Message[]; thinking: string | null; said: string; back: () => void; say: (text: string) => Promise<boolean> }) {
+export function Talk({ name, me, held, faces, thinking, said, back, say }:
+  { name: string; me: string; held: Message[]; faces: Record<string, string>; thinking: string | null; said: string; back: () => void; say: (text: string) => Promise<boolean> }) {
   const [text, setText] = useState(""), scroll = useRef<ScrollView>(null);
-  const list = bubbles(held, me), line = thinkingLine(thinking);
+  const list = bubbles(held, me, faces), line = thinkingLine(thinking);
   useEffect(() => { setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50); }, [held.length, line]);
   const send = async () => { if (await say(text.trim())) setText(""); };
   return (
@@ -23,7 +23,7 @@ export function Talk({ name, me, held, thinking, said, back, say }:
             <Text key={b.id} style={{ alignSelf: "center", color: DIM, fontSize: 12, fontStyle: "italic", textAlign: "center", marginVertical: 6 }}>{b.text}</Text>
           ) : (
             <View key={b.id} style={{ flexDirection: "row", justifyContent: b.side === "mine" ? "flex-end" : "flex-start", alignItems: "flex-end", gap: 6, marginTop: b.first ? 8 : 0 }}>
-              {b.side === "theirs" && <View style={{ width: 36 }}>{b.first && b.species !== null ? <Daemon id={b.species} size={36} named={false} /> : null}</View>}
+              {b.side === "theirs" && <View style={{ width: 36 }}>{b.first && b.species !== null ? <Daemon id={b.species} size={36} mood={b.mood} named={false} /> : null}</View>}
               <View style={{ maxWidth: "78%", backgroundColor: b.side === "mine" ? INK : PAPER.bg, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 12,
                              borderBottomRightRadius: b.side === "mine" ? 4 : 14, borderBottomLeftRadius: b.side === "mine" ? 14 : 4 }}>
                 {b.side === "theirs" && b.first && <Text style={{ color: RED, fontWeight: "800", fontSize: 12, marginBottom: 2 }}>{b.name}</Text>}

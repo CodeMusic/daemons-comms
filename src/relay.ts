@@ -62,6 +62,9 @@ export class Relay {
   }
   /** Fields answers at once with the person's own message; the daemons' answers are written in later, each whole */
   async say(id: string, text: string) { return this.call<{ message: Message }>("POST", `${this.comm(id)}/messages`, { text }).then((r) => r.message); }
+  /** each lane's mood face at work, the site's own answer beside Fields' (a face only when a strong feeling leaks
+   *  through the work mask); a site without it answers nothing, and the bubbles go without */
+  faces() { return this.call<{ faces: Record<string, string> }>("GET", "/faces").then((r) => r.faces ?? {}).catch(() => ({}) as Record<string, string>); }
   /** D-MAIL, the lead's only (the site refuses anyone else) */
   mailbox() { return this.call<Mailbox>("GET", "/dmail"); }
   mail(action: MailDo) { return this.call<Mailbox>("POST", "/dmail", action); }
