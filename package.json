@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@daemons/kit": "github:CodeMusic/daemons-kit#v0.1.0",
+    "@daemons/kit": "github:CodeMusic/daemons-kit#v0.2.0",
     "expo": "~57.0.34",
     "expo-secure-store": "~57.0.4",
     "expo-splash-screen": "~57.0.12",

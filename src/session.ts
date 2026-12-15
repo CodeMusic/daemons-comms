@@ -29,17 +29,6 @@ export class Sessions {
     return (await this.signin.useFound()) ? this.resume() : null;
   }
   signOut() { return this.signin.signOutAll(); }
-  /** DELETE MY ACCOUNT (App Review 5.1.1(v)): a member's own, with the password again; never the lead's (the site refuses).
-   *  Then every app's token here is let go. Moves into daemons-kit's OneSignIn with its next tag. */
-  async deleteAccount(password: string): Promise<void> {
-    const k = await this.signin.kept(), token = k?.tokens.comms;
-    if (!k || !token) throw new Error("Sign in first.");
-    const r = await this.fetch(`${k.site.replace(/\/+$/, "")}/api/apps/delete-account`, { method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ password }) });
-    if (r.status !== 200) {
-      const j = (await r.json().catch(() => ({}))) as { error?: string };
-      throw new Error(j.error ?? `The site answered ${r.status}.`);
-    }
-    await this.signin.signOutAll();
-  }
+  /** DELETE MY ACCOUNT (App Review 5.1.1(v)): a member's own, with the password again; the kit's, for every app (v0.2.0) */
+  deleteAccount(password: string) { return this.signin.deleteAccount(password); }
 }
