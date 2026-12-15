@@ -1,8 +1,8 @@
 // SIGN IN: the house site's own account (every daemon app's one sign-in). COMMS is for members of the house: there is no
 // visitor here. Another app signed in already? Ask before using it.
 import { useEffect, useState } from "react";
-import { Text, TextInput, View } from "react-native";
-import { Daemon, Sheet } from "@daemons/kit/components";
+import { Linking, Text, TextInput, View } from "react-native";
+import { Daemon, Sheet, suiteApp } from "@daemons/kit/components";
 import type { Found } from "@daemons/kit/signin";
 import { BUILT_SITE, type Session, type Sessions } from "../session";
 import { Button, field, Page, Said, Words } from "./ui";
@@ -44,6 +44,10 @@ export function SignIn({ sessions, done }: { sessions: Sessions; done: (s: Sessi
           </View>
         </Sheet>
       )}
+      <Sheet>
+        <Words>No account? Ask to join in DAEBOOK, on its ME page. Once the house says yes, sign in here with the same name.</Words>
+        <View style={{ marginTop: 10 }}><Button label="OPEN DAEBOOK" quiet onPress={() => void Linking.openURL(suiteApp("daebook").scheme).catch(() => setSaid("DAEBOOK is not on this phone."))} /></View>
+      </Sheet>
       {said ? <Said text={said} /> : null}
     </Page>
   );
