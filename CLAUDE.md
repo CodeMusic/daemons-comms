@@ -16,5 +16,5 @@ letters). The design is DAEMONS `docs/superpowers/specs/2026-12-14-daemon-apps-s
   only lays it out.
 - **[LAYOUT.md](LAYOUT.md) is the map.** Keep it true in the same commit as any folder change.
 - `npm test` and `npm run typecheck` clean before a commit.
-- Tickets are the companion's `C-` ids (app lane), held in Redmine; commit messages cite them.
+- Tickets are the companion's `C-` ids (app lane), held in PRAXIS; commit messages cite them.
 - DAEMONS is said **DAY-mons**: every line handed to a voice goes through `sayable()`. Every word on a screen is DRAFT.
