@@ -1,6 +1,6 @@
 // The site's /fields/ relay, the only door (the apps plan 6.2): COMMS asks Fields through the house's site with its own app
 // token, and the site asks Fields as that person. Fields' own server is never reached from outside the house. The shapes
-// are Fields' own (daemons-fields src/store.ts, src/eudaimonia.ts, src/dmail/letters.ts). Handed a fetch, so the tests run
+// are Fields' own (daemons-eudaimonia fields/src: store.ts, eudaimonia.ts, dmail/letters.ts). Handed a fetch, so the tests run
 // without a phone.
 import type { Fetch } from "@daemons/kit/signin";
 
