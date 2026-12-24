@@ -53,10 +53,11 @@ describe("the relay, the only door", () => {
     await expect(r.mailbox()).rejects.toMatchObject({ message: words(403), status: 403 });
   });
   it("reads the faces the site keeps beside Fields, and goes without when it has none", async () => {
-    const f = fake(() => ({ status: 200, body: { faces: { game: "sad" } } }));
-    expect(await new Relay("https://h", "t", f.fetch).faces()).toEqual({ game: "sad" });
+    const f = fake(() => ({ status: 200, body: { faces: { game: "sad" }, feels: { game: "lonely" } } }));
+    expect(await new Relay("https://h", "t", f.fetch).faces()).toEqual({ faces: { game: "sad" }, feels: { game: "lonely" } });
     expect(f.calls[0].url).toBe("https://h/fields/api/faces");
-    expect(await new Relay("https://h", "t", fake(() => ({ status: 404, body: {} })).fetch).faces()).toEqual({});
+    expect(await new Relay("https://h", "t", fake(() => ({ status: 404, body: {} })).fetch).faces()).toEqual({ faces: {}, feels: {} });
+    expect(await new Relay("https://h", "t", fake(() => ({ status: 200, body: { faces: { game: "sad" } } })).fetch).faces()).toEqual({ faces: { game: "sad" }, feels: {} });
   });
   it("D-MAIL's every answer is the whole mailbox", async () => {
     const box = { inbox: [], company: [], email: [], sent: [], unread: 0, waiting: 0, cap: 5 };
