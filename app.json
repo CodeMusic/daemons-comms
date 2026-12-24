@@ -14,7 +14,7 @@
       "bundleIdentifier": "com.codemusic.comms",
       "appleTeamId": "DR37K85CJL",
       "supportsTablet": true,
-      "buildNumber": "1",
+      "buildNumber": "2",
       "entitlements": {
         "keychain-access-groups": [
           "$(AppIdentifierPrefix)com.codemusic.daemons"
