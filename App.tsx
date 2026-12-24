@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, AppState, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { Refused, type Comm, type Engineer, type Mailbox, type Me as M, type Message } from "./src/relay";
+import { Refused, type Comm, type Engineer, type Mailbox, type Me as M, type Message, type Showing } from "./src/relay";
 import { Sessions, type Session } from "./src/session";
 import { entangled, lastId, merge, pollAfter, title } from "./src/talk";
 import { find, MAILBOX_EVERY, reply } from "./src/letters";
@@ -26,7 +26,7 @@ export default function App() {
   const [me, setMe] = useState<M | null>(null), [roster, setRoster] = useState<Engineer[]>([]), [comms, setComms] = useState<Comm[]>([]);
   const [tab, setTab] = useState<Tab>("fields"), [screen, setScreen] = useState<Screen>({ at: "list" });
   const [held, setHeld] = useState<Message[]>([]), [thinking, setThinking] = useState<string | null>(null), [quiet, setQuiet] = useState(0);
-  const [faces, setFaces] = useState<Record<string, string>>({});
+  const [showing, setShowing] = useState<Showing>({ faces: {}, feels: {} });
   const [box, setBox] = useState<Mailbox | null>(null), [show, setShow] = useState<Box>("inbox");
   const [said, setSaid] = useState(""), [busy, setBusy] = useState(false), [awake, setAwake] = useState(true);
   const heldRef = useRef<Message[]>([]); heldRef.current = held;
@@ -45,7 +45,7 @@ export default function App() {
       if (!m) return void out();
       setMe(m);
       const [r, c, f] = await Promise.all([s.relay.roster(), s.relay.comms(), s.relay.faces()]);
-      setRoster(r); setComms(c); setFaces(f); setSaid("");
+      setRoster(r); setComms(c); setShowing(f); setSaid("");
       if (m.admin) setBox(await s.relay.mailbox().catch(() => null));
     } catch (e) { fail(e); }
   }, [fail, out]);
@@ -102,7 +102,7 @@ export default function App() {
     }
   } else if (screen.at === "talk") {
     const c = screen.comm;
-    page = <Talk name={title(c, roster)} me={me.id} held={held} faces={faces} thinking={thinking} said={said} back={() => { setScreen({ at: "list" }); void load(s); }}
+    page = <Talk name={title(c, roster)} me={me.id} held={held} showing={showing} thinking={thinking} said={said} back={() => { setScreen({ at: "list" }); void load(s); }}
       say={(text) => act(() => s.relay.say(c.id, text), (m) => { setHeld((h) => merge(h, [m])); setThinking(""); setQuiet(0); })} />;
   } else if (screen.at === "new") {
     page = <NewComm roster={roster} busy={busy} back={() => setScreen({ at: "list" })}

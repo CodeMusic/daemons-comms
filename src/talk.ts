@@ -2,7 +2,7 @@
 // sender's sprite, the messages held as they come, and how often to ask again. Fields answers by being asked (it never
 // streams): every second while a daemon is answering, as its own page does, less often while nobody is. Every word DRAFT.
 import { isMood, type Mood } from "@daemons/kit/cast";
-import type { Comm, Engineer, Message } from "./relay";
+import type { Comm, Engineer, Message, Showing } from "./relay";
 
 export const MAX_SAY = 4000;
 
@@ -55,17 +55,21 @@ export type Bubble = {
   species: number | null;
   /** its mood face, when a strong feeling shows through the work mask (the site's /fields/api/faces) */
   mood: Mood | null;
+  /** the word for that feeling, which a screen reader says; null when the site sent none */
+  feeling: string | null;
   name: string; text: string; at: string; cites: string[];
   /** the sender's name shows on the first of a run from the same sender */
   first: boolean;
 };
 /** each message as a bubble: mine on the right, a daemon's with its sprite, a notice (how Fields says something failed) between */
-export function bubbles(held: readonly Message[], me: string, faces: Readonly<Record<string, string>> = {}): Bubble[] {
+export function bubbles(held: readonly Message[], me: string, showing: Showing = { faces: {}, feels: {} }): Bubble[] {
+  const { faces, feels } = showing;
   return held.map((m, i) => {
     const before = held[i - 1];
     const side = m.from.kind === "notice" ? "notice" : m.from.kind === "person" && m.from.id === me ? "mine" : "theirs";
     return { id: m.id, side, species: m.from.kind === "daemon" ? m.from.species : null,
-             mood: m.from.kind === "daemon" && isMood(faces[m.from.id]) ? faces[m.from.id] as Mood : null, name: m.from.name, text: m.text, at: m.at, cites: m.cites ?? [],
+             mood: m.from.kind === "daemon" && isMood(faces[m.from.id]) ? faces[m.from.id] as Mood : null,
+             feeling: m.from.kind === "daemon" ? feels[m.from.id] ?? null : null, name: m.from.name, text: m.text, at: m.at, cites: m.cites ?? [],
              first: !before || before.from.id !== m.from.id || before.from.kind !== m.from.kind };
   });
 }

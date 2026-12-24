@@ -17,6 +17,8 @@ export type Message = { id: number; comm: string; from: From; text: string; at: 
 /** null: nobody is answering; "": Fields is choosing who answers; a name: that daemon is answering */
 export type Messages = { thinking: string | null; messages: Message[] };
 
+/** how the daemons feel at work, by lane: a face to draw, and the word for it (T-831) */
+export type Showing = { faces: Record<string, string>; feels: Record<string, string> };
 export type LetterKind = "request" | "feedback" | "complaint" | "compliment" | "rung-request" | "reply";
 export type Letter = { id: number; thread: number; from: string | null; role: string | null; to: string | null; up: boolean; kind: LetterKind;
                        subject: string; body: string; tickets: string[]; at: string; status: string; reached: string | null; read: boolean };
@@ -63,8 +65,11 @@ export class Relay {
   /** Fields answers at once with the person's own message; the daemons' answers are written in later, each whole */
   async say(id: string, text: string) { return this.call<{ message: Message }>("POST", `${this.comm(id)}/messages`, { text }).then((r) => r.message); }
   /** each lane's mood face at work, the site's own answer beside Fields' (a face only when a strong feeling leaks
-   *  through the work mask); a site without it answers nothing, and the bubbles go without */
-  faces() { return this.call<{ faces: Record<string, string> }>("GET", "/faces").then((r) => r.faces ?? {}).catch(() => ({}) as Record<string, string>); }
+   *  through the work mask), and the word for that feeling (T-831: the shared words, chosen by the site); a site without
+   *  either answers nothing, and the bubbles go without */
+  faces(): Promise<Showing> {
+    return this.call<Partial<Showing>>("GET", "/faces").then((r) => ({ faces: r.faces ?? {}, feels: r.feels ?? {} })).catch(() => ({ faces: {}, feels: {} }));
+  }
   /** D-MAIL, the lead's only (the site refuses anyone else) */
   mailbox() { return this.call<Mailbox>("GET", "/dmail"); }
   mail(action: MailDo) { return this.call<Mailbox>("POST", "/dmail", action); }

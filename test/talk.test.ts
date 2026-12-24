@@ -31,8 +31,9 @@ describe("a conversation", () => {
     expect(b.map((x) => x.side)).toEqual(["mine", "theirs", "theirs", "notice", "theirs"]);
     expect(b.map((x) => x.species)).toEqual([null, 1, 1, null, null]);
     expect(b.map((x) => x.first)).toEqual([true, true, false, true, true]);
-    const f = bubbles([msg(2, "daemon", "game", "BOOTROM", 1), msg(6, "daemon", "art", "ARTSAI", 9)], "a1", { game: "sad", art: "nonsense" });
+    const f = bubbles([msg(2, "daemon", "game", "BOOTROM", 1), msg(6, "daemon", "art", "ARTSAI", 9)], "a1", { faces: { game: "sad", art: "nonsense" }, feels: { game: "lonely" } });
     expect(f.map((x) => x.mood)).toEqual(["sad", null]);
+    expect(f.map((x) => x.feeling)).toEqual(["lonely", null]);
   });
   it("asks every second while someone answers, then less often as the room stays quiet", () => {
     expect(pollAfter("", 0)).toBe(1000);
